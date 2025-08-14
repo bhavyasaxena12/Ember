@@ -1,12 +1,23 @@
+'use client'
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { currentUser } from '@/lib/mock-data';
 import { ChevronRight, Edit, LogOut, Settings, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { signOutUser } from '@/lib/auth';
 
 export default function ProfilePage() {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOutUser();
+    router.push('/');
+  }
+
   return (
     <div className="container mx-auto py-8">
       <Card className="max-w-2xl mx-auto rounded-2xl shadow-lg border-none">
@@ -55,12 +66,10 @@ export default function ProfilePage() {
           </div>
 
           <div className="pt-4">
-             <Link href="/">
-                <Button variant="ghost" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10">
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
-                </Button>
-            </Link>
+            <Button variant="ghost" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
           </div>
         </CardContent>
       </Card>
