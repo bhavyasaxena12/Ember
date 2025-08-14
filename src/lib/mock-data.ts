@@ -146,7 +146,7 @@ export const quizQuestions = [
     { id: "q33", text: "Is spirituality or religion an important part of your life?" },
     { id: "q34", text: "Do you consider yourself a minimalist?" },
     { id: "q35", text: "Are you okay with a partner who has a lot of close friends of the opposite gender?" },
-    { id:_id: "q36", text: "Do you enjoy cooking for others?" },
+    { id: "q36", text: "Do you enjoy cooking for others?" },
     { id: "q37", text: "Is it important to you that your partner is environmentally conscious?" },
     { id: "q38", text: "Are you a fan of reality TV shows?" },
     { id: "q39", text: "Do you believe in second chances in relationships?" },
