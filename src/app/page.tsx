@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Heart, Sparkles, Users, MessageSquare } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { signInWithGoogle, signInWithApple, signUpWithEmail, signInWithEmail } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { BackgroundScenery } from '@/components/layout/hearts-background';
+
 
 function Logo() {
   return (
@@ -76,7 +78,7 @@ function AuthModal({ onSuccessfulAuth }: { onSuccessfulAuth: (action: 'signin' |
   return (
     <DialogContent className="max-w-md bg-black/50 backdrop-blur-md border-rose-200/20 text-white">
         <DialogHeader>
-            <DialogTitle className="sr-only">Authentication</DialogTitle>
+          <DialogTitle className="sr-only">Authentication</DialogTitle>
         </DialogHeader>
         <Card className="shadow-none border-none bg-transparent">
           <CardHeader>
@@ -154,31 +156,6 @@ function AuthModal({ onSuccessfulAuth }: { onSuccessfulAuth: (action: 'signin' |
   )
 }
 
-function HeartsBackground() {
-  const [hearts, setHearts] = useState<JSX.Element[]>([]);
-
-  useEffect(() => {
-    const generatedHearts = Array.from({ length: 25 }).map((_, i) => {
-      const size = Math.random() * 25 + 10;
-      const isRed = Math.random() > 0.3;
-      const style = {
-        left: `${Math.random() * 100}%`,
-        animationDelay: `${Math.random() * 20}s`,
-        animationDuration: `${Math.random() * 15 + 10}s`,
-        width: `${size}px`,
-        height: `${size}px`,
-        '--glow-color': isRed ? 'rgba(255, 82, 82, 0.5)' : 'rgba(255, 192, 203, 0.5)',
-        '--heart-color': isRed ? 'rgba(255, 82, 82, 0.6)' : 'rgba(218, 112, 123, 0.6)',
-      } as React.CSSProperties;
-      return <div key={i} className="heart" style={style}></div>;
-    });
-    setHearts(generatedHearts);
-  }, []);
-
-  return <div className="hearts-background">{hearts}</div>;
-}
-
-
 export default function LandingPage() {
     const router = useRouter();
 
@@ -192,14 +169,7 @@ export default function LandingPage() {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-black">
-      <div className="absolute inset-0 bg-gradient-to-b from-black via-purple-950/80 to-fuchsia-950/60 mix-blend-multiply z-1"></div>
-      <div 
-        className="absolute inset-0 z-0 opacity-30" 
-        style={{
-          backgroundImage: 'radial-gradient(circle at 80% 20%, hsl(330, 80%, 30%), transparent 50%), radial-gradient(circle at 20% 80%, hsl(280, 70%, 40%), transparent 50%)'
-        }}
-      />
-      <HeartsBackground />
+      <BackgroundScenery />
 
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen text-center p-4">
         

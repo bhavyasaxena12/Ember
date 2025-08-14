@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { detectFaceAction } from '../actions/ai';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { motion } from 'framer-motion';
+import { BackgroundScenery } from '@/components/layout/hearts-background';
 
 const totalSteps = 4;
 
@@ -105,14 +106,15 @@ export default function OnboardingPage() {
 
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-black p-4">
+      <BackgroundScenery />
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-lg"
+        className="w-full max-w-lg z-10"
       >
-        <Card className="shadow-xl rounded-2xl">
+        <Card className="shadow-xl rounded-2xl bg-card/80 backdrop-blur-lg border-white/10">
           <CardHeader>
             <Progress value={progress} className="w-full mb-4" />
             <CardTitle className="font-headline text-3xl">
@@ -227,7 +229,7 @@ export default function OnboardingPage() {
                 </Button>
             ) : (
                  <Link href="/dashboard">
-                    <Button size="lg">
+                    <Button size="lg" className="bg-gradient-to-r from-red-500 via-fuchsia-600 to-purple-700 text-white font-bold shadow-lg hover:shadow-fuchsia-500/40 transition-shadow">
                         Finish & Find Your Connection <PartyPopper className="ml-2 h-5 w-5" />
                     </Button>
                 </Link>
