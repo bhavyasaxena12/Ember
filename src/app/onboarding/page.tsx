@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight, Camera, PartyPopper, Loader2 } from 'lucide-react';
@@ -13,8 +13,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { quizQuestions } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
-import { detectFaceAction } from '../actions/ai';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { motion } from 'framer-motion';
 import { BackgroundScenery } from '@/components/layout/hearts-background';
 
@@ -29,6 +27,7 @@ export default function OnboardingPage() {
   const [ageError, setAgeError] = useState<string | null>(null);
   const [photoUploading, setPhotoUploading] = useState<boolean[]>([false, false, false, false]);
   const [quizAnswers, setQuizAnswers] = useState<QuizAnswers>({});
+  const [faceDetector, setFaceDetector] = useState<FaceDetector | null>(null);
 
 
   const { toast } = useToast();
@@ -38,6 +37,22 @@ export default function OnboardingPage() {
     useRef<HTMLInputElement>(null),
     useRef<HTMLInputElement>(null),
   ];
+
+  useEffect(() => {
+    if ('FaceDetector' in window) {
+      // @ts-ignore
+      const detector = new FaceDetector({ fastMode: true });
+      setFaceDetector(detector);
+    } else {
+      console.warn('Face Detection API is not supported in this browser.');
+      toast({
+        variant: 'destructive',
+        title: 'Browser Not Supported',
+        description: 'Face detection is not available, but you can still upload photos.',
+      });
+    }
+  }, [toast]);
+
 
   const progress = (step / totalSteps) * 100;
 
@@ -57,41 +72,62 @@ export default function OnboardingPage() {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       const reader = new FileReader();
-      reader.onloadend = async () => {
-        const dataUri = reader.result as string;
+      
+      setPhotoUploading(prev => {
+        const newUploading = [...prev];
+        newUploading[index] = true;
+        return newUploading;
+      });
 
-        setPhotoUploading(prev => {
-            const newUploading = [...prev];
-            newUploading[index] = true;
-            return newUploading;
-        });
+      try {
+        const imageBitmap = await createImageBitmap(file);
 
-        const result = await detectFaceAction({ photoDataUri: dataUri });
+        let hasFace = false;
+        if (faceDetector) {
+          const faces = await faceDetector.detect(imageBitmap);
+          if (faces.length > 0) {
+            hasFace = true;
+          }
+        } else {
+          // If FaceDetector is not supported, we'll optimistically allow the upload.
+          hasFace = true;
+        }
 
-        if (result.success && result.hasFace) {
-             setPhotos(prevPhotos => {
-                const newPhotos = [...prevPhotos];
-                newPhotos[index] = dataUri;
-                return newPhotos;
+        if (hasFace) {
+          reader.onloadend = () => {
+            const dataUri = reader.result as string;
+            setPhotos(prevPhotos => {
+              const newPhotos = [...prevPhotos];
+              newPhotos[index] = dataUri;
+              return newPhotos;
             });
             toast({
                 title: 'Success!',
-                description: 'Photo uploaded and verified.',
+                description: 'Photo uploaded.',
             });
+          };
+          reader.readAsDataURL(file);
         } else {
-             toast({
-                variant: 'destructive',
-                title: 'Upload Failed',
-                description: result.error || 'No face was detected in the photo. Please try another one.',
-            });
+          toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: 'No face was detected in the photo. Please try another one.',
+          });
         }
-        setPhotoUploading(prev => {
+      } catch (error) {
+        console.error("Face detection error:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Upload Error',
+          description: 'Could not process the image. Please try another one.',
+        });
+      } finally {
+         setPhotoUploading(prev => {
             const newUploading = [...prev];
             newUploading[index] = false;
             return newUploading;
         });
-      };
-      reader.readAsDataURL(file);
+      }
     }
   };
 
@@ -125,7 +161,7 @@ export default function OnboardingPage() {
             </CardTitle>
             <CardDescription>
               {step === 1 && 'Let\'s start with the basics.'}
-              {step === 2 && 'AI will verify your photos to ensure they contain a face.'}
+              {step === 2 && 'Your browser will verify your photos to ensure they contain a face.'}
               {step === 3 && 'Let your personality shine.'}
               {step === 4 && 'This 10-minute quiz is key to finding your perfect companion. Your answers help us curate the best matches for you!'}
             </CardDescription>
