@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, X, Undo, User, Cake, BookOpen } from 'lucide-react';
+import { Heart, X, Undo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -12,29 +12,45 @@ import type { User } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { CompatibilityScore } from '@/components/compatibility-score';
 
+const swipeConfidenceThreshold = 10000;
+const swipePower = (offset: number, velocity: number) => {
+  return Math.abs(offset) * velocity;
+};
+
 function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string, action: 'like' | 'pass') => void }) {
+    
     const cardVariants = {
         initial: { scale: 0.9, y: 30, opacity: 0 },
         animate: { scale: 1, y: 0, opacity: 1, transition: { type: 'spring', stiffness: 150, damping: 20 } },
-        exit: { x: 300, opacity: 0, scale: 0.8, transition: { duration: 0.3, ease: "easeIn" } },
+        exit: (direction: number) => ({
+            x: direction > 0 ? 500 : -500,
+            opacity: 0,
+            scale: 0.8,
+            transition: { duration: 0.4, ease: "easeIn" }
+        }),
         drag: { scale: 1.05, boxShadow: "0px 10px 30px rgba(0,0,0,0.2)" }
     };
 
   return (
     <motion.div
+      key={user.id}
       className="absolute top-0"
+      custom={0}
       variants={cardVariants}
       initial="initial"
       animate="animate"
       exit="exit"
       whileDrag="drag"
       drag="x"
-      dragConstraints={{ left: -200, right: 200 }}
-      onDragEnd={(event, info) => {
-        if (info.offset.x > 100) {
-          onRemove(user.id, 'like');
-        } else if (info.offset.x < -100) {
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={1}
+      onDragEnd={(e, { offset, velocity }) => {
+        const swipe = swipePower(offset.x, velocity.x);
+
+        if (swipe < -swipeConfidenceThreshold) {
           onRemove(user.id, 'pass');
+        } else if (swipe > swipeConfidenceThreshold) {
+          onRemove(user.id, 'like');
         }
       }}
     >
@@ -68,19 +84,28 @@ function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string, acti
 
 export default function DashboardPage() {
   const [users, setUsers] = useState<User[]>(mockUsers.slice().reverse()); // Show users from the top
+  const [exitingDirection, setExitingDirection] = useState(0);
 
   const handleAction = (action: 'like' | 'pass') => {
     if (users.length === 0) return;
-    setUsers((prevUsers) => prevUsers.slice(0, prevUsers.length - 1));
+    const direction = action === 'like' ? 1 : -1;
+    setExitingDirection(direction);
+    removeTopCard();
     // In a real app, you'd send this action to the backend.
     console.log(action, users[users.length - 1].id);
   };
   
   const handleRemoveFromCard = (id: string, action: 'like' | 'pass') => {
     // This function is for the card's onDragEnd, it ensures the top card is removed
-    setUsers((prevUsers) => prevUsers.filter((user) => user.id !== id));
+    const direction = action === 'like' ? 1 : -1;
+    setExitingDirection(direction);
+    removeTopCard();
      // In a real app, you'd send this action to the backend.
     console.log(action, id);
+  }
+
+  const removeTopCard = () => {
+    setUsers((prevUsers) => prevUsers.slice(0, prevUsers.length - 1));
   }
 
   const activeUser = users[users.length - 1];
@@ -88,17 +113,18 @@ export default function DashboardPage() {
   return (
     <div className="container mx-auto py-8 flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] md:min-h-screen">
       <div className="relative w-full max-w-sm h-[70vh] flex items-center justify-center mb-8">
-        <AnimatePresence>
-          {users.map((user, index) => {
-              if (index < users.length -1 ) return null; // Render only the top card
-              return <MatchCard key={user.id} user={user} onRemove={handleRemoveFromCard} />
-          })}
+        <AnimatePresence custom={exitingDirection}>
+          {activeUser && (
+             <MatchCard key={activeUser.id} user={activeUser} onRemove={handleRemoveFromCard} />
+          )}
         </AnimatePresence>
         {!activeUser && (
-            <Card className="w-full max-w-sm h-[70vh] flex flex-col items-center justify-center bg-muted rounded-2xl text-center p-4">
-                <p className="font-bold text-2xl text-muted-foreground font-headline">No More Profiles</p>
-                <p className="text-muted-foreground mt-2">You've seen everyone in your area. Try adjusting your filters or check back later for new people!</p>
-            </Card>
+            <motion.div initial={{opacity: 0, scale: 0.8}} animate={{opacity: 1, scale: 1}}>
+                <Card className="w-full max-w-sm h-[70vh] flex flex-col items-center justify-center bg-muted rounded-2xl text-center p-4">
+                    <p className="font-bold text-2xl text-muted-foreground font-headline">No More Profiles</p>
+                    <p className="text-muted-foreground mt-2">You've seen everyone in your area. Try adjusting your filters or check back later for new people!</p>
+                </Card>
+            </motion.div>
         )}
       </div>
 
@@ -133,4 +159,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
