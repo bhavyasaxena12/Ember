@@ -1,6 +1,7 @@
 'use server';
 
 import { suggestIcebreakerQuestions, SuggestIcebreakerQuestionsInput } from "@/ai/flows/icebreaker-question-generator";
+import { detectFace, DetectFaceInput } from "@/ai/flows/face-detection-flow";
 
 export async function generateIcebreakersAction(input: SuggestIcebreakerQuestionsInput) {
   try {
@@ -9,5 +10,16 @@ export async function generateIcebreakersAction(input: SuggestIcebreakerQuestion
   } catch (error) {
     console.error(error);
     return { success: false, error: "Failed to generate icebreakers." };
+  }
+}
+
+export async function detectFaceAction(input: DetectFaceInput) {
+  try {
+    const result = await detectFace(input);
+    return { success: true, hasFace: result.hasFace };
+  } catch (error) {
+    console.error(error);
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+    return { success: false, error: `Failed to analyze photo: ${errorMessage}` };
   }
 }

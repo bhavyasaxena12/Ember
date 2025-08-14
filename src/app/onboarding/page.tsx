@@ -4,7 +4,7 @@
 import { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, Camera, PartyPopper } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, PartyPopper, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,12 +13,24 @@ import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { quizQuestions } from '@/lib/mock-data';
+import { useToast } from '@/hooks/use-toast';
+import { detectFaceAction } from '../actions/ai';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const totalSteps = 4;
+
+type QuizAnswers = Record<string, 'Yes' | 'No' | 'Maybe'>;
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
   const [photos, setPhotos] = useState<(string | null)[]>([null, null, null, null]);
+  const [age, setAge] = useState('');
+  const [ageError, setAgeError] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState<boolean[]>([false, false, false, false]);
+  const [quizAnswers, setQuizAnswers] = useState<QuizAnswers>({});
+
+
+  const { toast } = useToast();
   const fileInputRefs = [
     useRef<HTMLInputElement>(null),
     useRef<HTMLInputElement>(null),
@@ -28,18 +40,54 @@ export default function OnboardingPage() {
 
   const progress = (step / totalSteps) * 100;
 
-  const nextStep = () => setStep((s) => Math.min(s + 1, totalSteps));
+  const nextStep = () => {
+    if (step === 1) {
+      if (parseInt(age) < 18) {
+        setAgeError('You must be at least 18 years old to join.');
+        return;
+      }
+      setAgeError(null);
+    }
+    setStep((s) => Math.min(s + 1, totalSteps));
+  }
   const prevStep = () => setStep((s) => Math.max(s - 1, 1));
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotos(prevPhotos => {
-          const newPhotos = [...prevPhotos];
-          newPhotos[index] = reader.result as string;
-          return newPhotos;
+      reader.onloadend = async () => {
+        const dataUri = reader.result as string;
+
+        setPhotoUploading(prev => {
+            const newUploading = [...prev];
+            newUploading[index] = true;
+            return newUploading;
+        });
+
+        const result = await detectFaceAction({ photoDataUri: dataUri });
+
+        if (result.success && result.hasFace) {
+             setPhotos(prevPhotos => {
+                const newPhotos = [...prevPhotos];
+                newPhotos[index] = dataUri;
+                return newPhotos;
+            });
+            toast({
+                title: 'Success!',
+                description: 'Photo uploaded and verified.',
+            });
+        } else {
+             toast({
+                variant: 'destructive',
+                title: 'Upload Failed',
+                description: result.error || 'No face was detected in the photo. Please try another one.',
+            });
+        }
+        setPhotoUploading(prev => {
+            const newUploading = [...prev];
+            newUploading[index] = false;
+            return newUploading;
         });
       };
       reader.readAsDataURL(file);
@@ -47,7 +95,12 @@ export default function OnboardingPage() {
   };
 
   const triggerFileInput = (index: number) => {
+    if(photoUploading[index]) return; // Don't allow click while uploading
     fileInputRefs[index].current?.click();
+  };
+
+  const handleQuizChange = (questionId: string, value: 'Yes' | 'No' | 'Maybe') => {
+    setQuizAnswers(prev => ({ ...prev, [questionId]: value }));
   };
 
 
@@ -65,9 +118,9 @@ export default function OnboardingPage() {
             </CardTitle>
             <CardDescription>
               {step === 1 && 'Let\'s start with the basics.'}
-              {step === 2 && 'First impressions matter!'}
+              {step === 2 && 'AI will verify your photos to ensure they contain a face.'}
               {step === 3 && 'Let your personality shine.'}
-              {step === 4 && 'Answer a few questions to find your vibe.'}
+              {step === 4 && 'Take a quick quiz to find your perfect companion. Your answers help us find the best matches for you!'}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -79,7 +132,11 @@ export default function OnboardingPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="age">Age</Label>
-                  <Input id="age" type="number" placeholder="25" />
+                  <Input id="age" type="number" placeholder="25" value={age} onChange={e => {
+                      setAge(e.target.value);
+                      if (ageError) setAgeError(null);
+                  }}/>
+                  {ageError && <p className="text-sm text-destructive">{ageError}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label>Gender</Label>
@@ -107,7 +164,11 @@ export default function OnboardingPage() {
                     {photo ? (
                       <Image src={photo} alt={`Uploaded photo ${i + 1}`} layout="fill" objectFit="cover" className="rounded-lg" />
                     ) : (
-                      <Camera className="w-8 h-8 text-muted-foreground" />
+                      photoUploading[i] ? (
+                          <Loader2 className="w-8 h-8 text-muted-foreground animate-spin"/>
+                      ) : (
+                         <Camera className="w-8 h-8 text-muted-foreground" />
+                      )
                     )}
                      <input
                       type="file"
@@ -115,6 +176,7 @@ export default function OnboardingPage() {
                       onChange={(e) => handlePhotoUpload(e, i)}
                       className="hidden"
                       accept="image/*"
+                      disabled={photoUploading[i]}
                     />
                   </div>
                 ))}
@@ -127,45 +189,45 @@ export default function OnboardingPage() {
               </div>
             )}
             {step === 4 && (
-              <div className="space-y-6">
-                {quizQuestions.slice(0, 3).map((q) => (
-                  <div key={q.id} className="space-y-3">
-                    <Label>{q.text}</Label>
-                    <RadioGroup>
-                      {q.options.map((opt) => (
-                        <div key={opt} className="flex items-center space-x-2">
-                          <RadioGroupItem value={opt} id={`${q.id}-${opt}`} />
-                          <Label htmlFor={`${q.id}-${opt}`} className="font-normal">{opt}</Label>
-                        </div>
-                      ))}
-                    </RadioGroup>
-                  </div>
+             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2">
+                {quizQuestions.map((q) => (
+                    <div key={q.id}>
+                        <Label className="font-semibold">{q.text}</Label>
+                        <RadioGroup 
+                            className="flex justify-around mt-2" 
+                            value={quizAnswers[q.id]}
+                            onValueChange={(value: 'Yes' | 'No' | 'Maybe') => handleQuizChange(q.id, value)}
+                        >
+                            {['Yes', 'Maybe', 'No'].map(opt => (
+                                <div key={opt} className="flex items-center space-x-2">
+                                    <RadioGroupItem value={opt} id={`${q.id}-${opt}`} />
+                                    <Label htmlFor={`${q.id}-${opt}`} className="font-normal">{opt}</Label>
+                                </div>
+                            ))}
+                        </RadioGroup>
+                    </div>
                 ))}
-              </div>
+            </div>
             )}
           </CardContent>
         </Card>
 
-        {step < totalSteps && (
-          <div className="flex justify-between mt-6">
+        <div className="flex justify-between mt-6">
             <Button variant="outline" onClick={prevStep} disabled={step === 1}>
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back
             </Button>
-            <Button onClick={nextStep}>
-              Next <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-        )}
-        
-        {step === totalSteps && (
-          <div className="mt-6 text-center">
-             <Link href="/dashboard">
-                <Button size="lg" className="w-full">
-                Finish & Find Your Vibe <PartyPopper className="ml-2 h-5 w-5" />
+            {step < totalSteps ? (
+                <Button onClick={nextStep}>
+                    Next <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
-            </Link>
-          </div>
-        )}
+            ) : (
+                 <Link href="/dashboard">
+                    <Button size="lg">
+                        Finish & Find Your Vibe <PartyPopper className="ml-2 h-5 w-5" />
+                    </Button>
+                </Link>
+            )}
+        </div>
       </div>
     </div>
   );
