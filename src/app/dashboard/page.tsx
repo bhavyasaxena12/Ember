@@ -53,7 +53,7 @@ function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string, acti
       }}
     >
       <Card className="relative w-full h-full overflow-hidden rounded-2xl shadow-2xl border-none">
-        <Image src={user.profilePicture} alt={user.name} layout="fill" objectFit="cover" className="brightness-90" data-ai-hint="person"/>
+        <Image src={user.profilePicture} alt={user.name} layout="fill" objectFit="cover" className="brightness-75" data-ai-hint="person"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
         
         <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white flex flex-col justify-end h-full">
