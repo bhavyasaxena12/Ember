@@ -87,7 +87,10 @@ h1, h2, h3, h4, h5, h6 {
     @apply border-border;
   }
   body {
-    background: radial-gradient(circle, hsl(0 60% 92%) 0%, hsl(var(--background)) 100%);
+    background-image: url('https://placehold.co/1920x1080/ffdde1/ffdde1.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     @apply text-foreground;
   }
 }
