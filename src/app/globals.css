@@ -106,13 +106,16 @@ h1, h2, h3, h4, h5, h6 {
 .heart {
   position: absolute;
   bottom: -200px;
-  background-color: hsla(var(--primary), 0.3);
+  background-color: hsla(var(--primary), 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid hsla(var(--primary), 0.2);
   width: 50px;
   height: 50px;
   animation: float 20s infinite;
   border-radius: 50% 50% 0 0;
   transform: rotate(-45deg);
-  box-shadow: 0 0 20px hsla(var(--primary), 0.5), 0 0 40px hsla(var(--accent), 0.3);
+  box-shadow: 0 0 30px hsla(var(--primary), 0.3), 0 0 50px hsla(var(--accent), 0.2);
 }
 
 .heart::before,
@@ -124,6 +127,7 @@ h1, h2, h3, h4, h5, h6 {
   background-color: inherit;
   border-radius: 50%;
   box-shadow: inherit;
+  border: 1px solid hsla(var(--primary), 0.2);
 }
 
 .heart::before {
