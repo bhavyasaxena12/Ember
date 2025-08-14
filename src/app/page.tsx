@@ -1,3 +1,108 @@
-export default function Home() {
-  return <></>;
+'use client';
+
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Heart } from 'lucide-react';
+
+function Logo() {
+  return (
+    <div className="flex items-center gap-2">
+      <Heart className="w-10 h-10 text-primary" />
+      <h1 className="font-headline text-5xl font-bold text-primary">
+        VibeCheck
+      </h1>
+    </div>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-background">
+      <div className="w-full max-w-md mx-auto">
+        <div className="text-center mb-8">
+          <Logo />
+          <p className="text-muted-foreground mt-2 text-lg">
+            Find your spark. Not just a match.
+          </p>
+        </div>
+
+        <Card className="shadow-2xl rounded-2xl">
+          <CardHeader>
+            <Tabs defaultValue="signin" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="signin">Sign In</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+              <TabsContent value="signin">
+                <Card className="border-none shadow-none">
+                  <CardHeader className="text-center px-0">
+                    <CardTitle>Welcome Back</CardTitle>
+                    <CardDescription>
+                      Sign in to find your vibe.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4 px-0">
+                    <div className="space-y-2">
+                      <Label htmlFor="email-in">Email</Label>
+                      <Input id="email-in" type="email" placeholder="you@example.com" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password-in">Password</Label>
+                      <Input id="password-in" type="password" />
+                    </div>
+                    <Link href="/onboarding">
+                      <Button className="w-full" >Sign In</Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              <TabsContent value="signup">
+                <Card className="border-none shadow-none">
+                  <CardHeader className="text-center px-0">
+                    <CardTitle>Create Account</CardTitle>
+                    <CardDescription>
+                      Join VibeCheck to meet new people.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4 px-0">
+                    <div className="space-y-2">
+                      <Label htmlFor="email-up">Email</Label>
+                      <Input id="email-up" type="email" placeholder="you@example.com" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password-up">Password</Label>
+                      <Input id="password-up" type="password" />
+                    </div>
+                     <Link href="/onboarding">
+                        <Button className="w-full">Sign Up</Button>
+                     </Link>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </CardHeader>
+          <CardContent className="pt-0">
+             <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">
+                    Or continue with
+                    </span>
+                </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                <Button variant="outline">Google</Button>
+                <Button variant="outline">Apple</Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
 }
