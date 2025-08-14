@@ -11,13 +11,14 @@ import { Heart } from 'lucide-react';
 import { signInWithGoogle, signInWithApple, signUpWithEmail, signInWithEmail } from '@/lib/auth';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { motion } from 'framer-motion';
 
 function Logo() {
   return (
     <div className="flex items-center gap-2">
       <Heart className="w-10 h-10 text-primary" />
       <h1 className="font-headline text-5xl font-bold text-primary">
-        VibeCheck
+        Embr
       </h1>
     </div>
   );
@@ -62,7 +63,7 @@ export default function LandingPage() {
         e.preventDefault();
         const user = await signInWithEmail(signInEmail, signInPassword);
         if (user) {
-            router.push('/onboarding');
+            router.push('/dashboard');
         } else {
             toast({
                 title: 'Error',
@@ -74,11 +75,16 @@ export default function LandingPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-background">
-      <div className="w-full max-w-md mx-auto">
+      <motion.div 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-md mx-auto"
+      >
         <div className="text-center mb-8">
           <Logo />
           <p className="text-muted-foreground mt-2 text-lg">
-            Find your spark. Not just a match.
+            Curated connections, designed for you.
           </p>
         </div>
 
@@ -94,7 +100,7 @@ export default function LandingPage() {
                   <CardHeader className="text-center px-0">
                     <CardTitle>Welcome Back</CardTitle>
                     <CardDescription>
-                      Sign in to find your vibe.
+                      Continue your journey with Embr.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4 px-0">
@@ -117,7 +123,7 @@ export default function LandingPage() {
                   <CardHeader className="text-center px-0">
                     <CardTitle>Create Account</CardTitle>
                     <CardDescription>
-                      Join VibeCheck to meet new people.
+                      Begin your journey with Embr today.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4 px-0">
@@ -154,7 +160,7 @@ export default function LandingPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </motion.div>
     </div>
   );
 }

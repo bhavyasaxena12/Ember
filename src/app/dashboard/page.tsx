@@ -10,14 +10,15 @@ import { mockUsers } from '@/lib/mock-data';
 import type { User } from '@/lib/types';
 import { CompatibilityScore } from '@/components/compatibility-score';
 
-function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string) => void }) {
+function MatchCard({ user }: { user: User; onRemove: (id: string, action: 'like' | 'pass') => void }) {
   return (
     <motion.div
       className="absolute top-0"
       initial={{ scale: 0.95, y: 20, opacity: 0 }}
       animate={{ scale: 1, y: 0, opacity: 1 }}
-      exit={{ x: 300, opacity: 0, scale: 0.5 }}
-      transition={{ duration: 0.3 }}
+      exit={{ x: 300, opacity: 0, scale: 0.5, transition: { duration: 0.3 } }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
     >
       <Card className="relative w-full max-w-sm h-[60vh] overflow-hidden rounded-2xl shadow-2xl">
         <Image src={user.profilePicture} alt={user.name} layout="fill" objectFit="cover" data-ai-hint="person"/>
@@ -70,7 +71,7 @@ export default function DashboardPage() {
             <Button
                 variant="outline"
                 size="icon"
-                className="w-20 h-20 rounded-full border-4 border-amber-500 text-amber-500 hover:bg-amber-100 hover:text-amber-600"
+                className="w-20 h-20 rounded-full border-4 border-amber-500 text-amber-500 hover:bg-amber-100 hover:text-amber-600 transition-transform hover:scale-110"
                 onClick={() => handleRemove(activeUser.id, 'pass')}
             >
                 <X className="w-10 h-10" />
@@ -78,7 +79,7 @@ export default function DashboardPage() {
             <Button
                 variant="outline"
                 size="icon"
-                className="w-24 h-24 rounded-full border-4 border-primary text-primary hover:bg-red-100 hover:text-primary"
+                className="w-24 h-24 rounded-full border-4 border-primary text-primary hover:bg-red-100 hover:text-primary transition-transform hover:scale-110"
                 onClick={() => handleRemove(activeUser.id, 'like')}
             >
                 <Heart className="w-12 h-12 fill-current" />
@@ -86,7 +87,7 @@ export default function DashboardPage() {
             <Button
                 variant="outline"
                 size="icon"
-                className="w-20 h-20 rounded-full border-4 border-gray-500 text-gray-500 hover:bg-gray-100 hover:text-gray-600"
+                className="w-20 h-20 rounded-full border-4 border-gray-500 text-gray-500 hover:bg-gray-100 hover:text-gray-600 transition-transform hover:scale-110"
                 onClick={() => alert("Undo feature coming soon!")}
             >
                 <Undo className="w-8 h-8" />

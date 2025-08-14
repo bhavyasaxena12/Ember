@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'VibeCheck',
-  description: 'Find your spark. Not just a match.',
+  title: 'Embr',
+  description: 'Curated connections, designed for you.',
 };
 
 export default function RootLayout({

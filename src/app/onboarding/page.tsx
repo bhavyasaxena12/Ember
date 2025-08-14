@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -16,6 +15,7 @@ import { quizQuestions } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { detectFaceAction } from '../actions/ai';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { motion } from 'framer-motion';
 
 const totalSteps = 4;
 
@@ -106,7 +106,12 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-      <div className="w-full max-w-lg">
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-lg"
+      >
         <Card className="shadow-xl rounded-2xl">
           <CardHeader>
             <Progress value={progress} className="w-full mb-4" />
@@ -120,7 +125,7 @@ export default function OnboardingPage() {
               {step === 1 && 'Let\'s start with the basics.'}
               {step === 2 && 'AI will verify your photos to ensure they contain a face.'}
               {step === 3 && 'Let your personality shine.'}
-              {step === 4 && 'Take a quick quiz to find your perfect companion. Your answers help us find the best matches for you!'}
+              {step === 4 && 'This 10-minute quiz is key to finding your perfect companion. Your answers help us curate the best matches for you!'}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -160,7 +165,7 @@ export default function OnboardingPage() {
             {step === 2 && (
               <div className="grid grid-cols-2 gap-4">
                 {photos.map((photo, i) => (
-                  <div key={i} className="relative aspect-square bg-muted rounded-lg flex items-center justify-center cursor-pointer hover:bg-border" onClick={() => triggerFileInput(i)}>
+                  <div key={i} className="relative aspect-square bg-muted rounded-lg flex items-center justify-center cursor-pointer hover:bg-border transition-all" onClick={() => triggerFileInput(i)}>
                     {photo ? (
                       <Image src={photo} alt={`Uploaded photo ${i + 1}`} layout="fill" objectFit="cover" className="rounded-lg" />
                     ) : (
@@ -223,12 +228,12 @@ export default function OnboardingPage() {
             ) : (
                  <Link href="/dashboard">
                     <Button size="lg">
-                        Finish & Find Your Vibe <PartyPopper className="ml-2 h-5 w-5" />
+                        Finish & Find Your Connection <PartyPopper className="ml-2 h-5 w-5" />
                     </Button>
                 </Link>
             )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
