@@ -28,19 +28,17 @@ function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string, acti
             scale: 0.8,
             transition: { duration: 0.4, ease: "easeIn" }
         }),
-        drag: { scale: 1.05, boxShadow: "0px 10px 30px rgba(0,0,0,0.2)" }
     };
 
   return (
     <motion.div
       key={user.id}
-      className="absolute top-0"
-      custom={0}
+      className="absolute top-0 h-full w-full"
       variants={cardVariants}
       initial="initial"
       animate="animate"
       exit="exit"
-      whileDrag="drag"
+      custom={0}
       drag="x"
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={1}
@@ -54,7 +52,7 @@ function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string, acti
         }
       }}
     >
-      <Card className="relative w-full max-w-sm h-[70vh] overflow-hidden rounded-2xl shadow-2xl border-none">
+      <Card className="relative w-full h-full overflow-hidden rounded-2xl shadow-2xl border-none">
         <Image src={user.profilePicture} alt={user.name} layout="fill" objectFit="cover" className="brightness-90" data-ai-hint="person"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
         
@@ -83,20 +81,23 @@ function MatchCard({ user, onRemove }: { user: User; onRemove: (id: string, acti
 }
 
 export default function DashboardPage() {
-  const [users, setUsers] = useState<User[]>(mockUsers.slice().reverse()); // Show users from the top
+  const [users, setUsers] = useState<User[]>(mockUsers.slice());
   const [exitingDirection, setExitingDirection] = useState(0);
 
+  const activeIndex = users.length - 1;
+  const activeUser = users[activeIndex];
+
   const handleAction = (action: 'like' | 'pass') => {
-    if (users.length === 0) return;
+    if (activeIndex < 0) return;
     const direction = action === 'like' ? 1 : -1;
     setExitingDirection(direction);
     removeTopCard();
     // In a real app, you'd send this action to the backend.
-    console.log(action, users[users.length - 1].id);
+    console.log(action, users[activeIndex].id);
   };
   
   const handleRemoveFromCard = (id: string, action: 'like' | 'pass') => {
-    // This function is for the card's onDragEnd, it ensures the top card is removed
+    // This function is for the card's onDragEnd
     const direction = action === 'like' ? 1 : -1;
     setExitingDirection(direction);
     removeTopCard();
@@ -108,24 +109,21 @@ export default function DashboardPage() {
     setUsers((prevUsers) => prevUsers.slice(0, prevUsers.length - 1));
   }
 
-  const activeUser = users[users.length - 1];
-
   return (
     <div className="container mx-auto py-8 flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] md:min-h-screen">
       <div className="relative w-full max-w-sm h-[70vh] flex items-center justify-center mb-8">
         <AnimatePresence custom={exitingDirection}>
-          {activeUser && (
+          {activeUser ? (
              <MatchCard key={activeUser.id} user={activeUser} onRemove={handleRemoveFromCard} />
-          )}
-        </AnimatePresence>
-        {!activeUser && (
+          ) : (
             <motion.div initial={{opacity: 0, scale: 0.8}} animate={{opacity: 1, scale: 1}}>
                 <Card className="w-full max-w-sm h-[70vh] flex flex-col items-center justify-center bg-muted rounded-2xl text-center p-4">
                     <p className="font-bold text-2xl text-muted-foreground font-headline">No More Profiles</p>
                     <p className="text-muted-foreground mt-2">You've seen everyone in your area. Try adjusting your filters or check back later for new people!</p>
                 </Card>
             </motion.div>
-        )}
+          )}
+        </AnimatePresence>
       </div>
 
     {activeUser && (
