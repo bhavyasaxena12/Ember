@@ -1,7 +1,9 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowLeft, ArrowRight, Camera, PartyPopper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,11 +18,38 @@ const totalSteps = 4;
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
+  const [photos, setPhotos] = useState<(string | null)[]>([null, null, null, null]);
+  const fileInputRefs = [
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+  ];
 
   const progress = (step / totalSteps) * 100;
 
   const nextStep = () => setStep((s) => Math.min(s + 1, totalSteps));
   const prevStep = () => setStep((s) => Math.max(s - 1, 1));
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotos(prevPhotos => {
+          const newPhotos = [...prevPhotos];
+          newPhotos[index] = reader.result as string;
+          return newPhotos;
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const triggerFileInput = (index: number) => {
+    fileInputRefs[index].current?.click();
+  };
+
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
@@ -73,9 +102,20 @@ export default function OnboardingPage() {
             )}
             {step === 2 && (
               <div className="grid grid-cols-2 gap-4">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="aspect-square bg-muted rounded-lg flex items-center justify-center cursor-pointer hover:bg-border">
-                    <Camera className="w-8 h-8 text-muted-foreground" />
+                {photos.map((photo, i) => (
+                  <div key={i} className="relative aspect-square bg-muted rounded-lg flex items-center justify-center cursor-pointer hover:bg-border" onClick={() => triggerFileInput(i)}>
+                    {photo ? (
+                      <Image src={photo} alt={`Uploaded photo ${i + 1}`} layout="fill" objectFit="cover" className="rounded-lg" />
+                    ) : (
+                      <Camera className="w-8 h-8 text-muted-foreground" />
+                    )}
+                     <input
+                      type="file"
+                      ref={fileInputRefs[i]}
+                      onChange={(e) => handlePhotoUpload(e, i)}
+                      className="hidden"
+                      accept="image/*"
+                    />
                   </div>
                 ))}
               </div>
