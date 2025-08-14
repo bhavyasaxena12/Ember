@@ -12,49 +12,14 @@ h1, h2, h3, h4, h5, h6 {
 
 @layer base {
   :root {
-    --background: 300 10% 98%; /* Very light lavender */
-    --foreground: 300 10% 10%;
-    --card: 300 20% 100%;
-    --card-foreground: 300 10% 10%;
-    --popover: 300 20% 100%;
-    --popover-foreground: 300 10% 10%;
-    --primary: 280 60% 55%; /* Rich purple */
-    --primary-foreground: 280 20% 98%;
-    --secondary: 320 80% 96%; /* Soft pink */
-    --secondary-foreground: 280 60% 30%;
-    --muted: 300 20% 95%;
-    --muted-foreground: 300 5% 45%;
-    --accent: 330 80% 60%; /* Vibrant magenta/pink */
-    --accent-foreground: 330 20% 98%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 300 10% 90%;
-    --input: 300 10% 92%;
-    --ring: 280 60% 55%;
-    --chart-1: 280 60% 55%;
-    --chart-2: 310 70% 65%;
-    --chart-3: 330 80% 70%;
-    --chart-4: 260 70% 60%;
-    --chart-5: 295 50% 50%;
-    --radius: 0.75rem;
-    --sidebar-background: 280 15% 99%;
-    --sidebar-foreground: 280 10% 25%;
-    --sidebar-primary: 280 60% 55%;
-    --sidebar-primary-foreground: 280 20% 98%;
-    --sidebar-accent: 280 50% 95%;
-    --sidebar-accent-foreground: 280 60% 30%;
-    --sidebar-border: 280 10% 90%;
-    --sidebar-ring: 280 60% 55%;
-  }
-  .dark {
-    --background: 280 10% 10%;
+    --background: 280 10% 10%; /* Fallback for other pages */
     --foreground: 280 10% 98%;
     --card: 280 10% 12%;
     --card-foreground: 280 10% 98%;
     --popover: 280 10% 12%;
     --popover-foreground: 280 10% 98%;
-    --primary: 280 70% 65%;
-    --primary-foreground: 280 10% 98%;
+    --primary: 330 80% 60%; /* Vibrant magenta/pink */
+    --primary-foreground: 330 20% 98%;
     --secondary: 320 20% 15%;
     --secondary-foreground: 320 70% 90%;
     --muted: 280 10% 15%;
@@ -65,20 +30,39 @@ h1, h2, h3, h4, h5, h6 {
     --destructive-foreground: 0 0% 98%;
     --border: 280 10% 20%;
     --input: 280 10% 20%;
-    --ring: 280 70% 65%;
-    --chart-1: 280 70% 65%;
-    --chart-2: 310 60% 55%;
-    --chart-3: 330 70% 60%;
-    --chart-4: 260 60% 50%;
-    --chart-5: 295 40% 45%;
-    --sidebar-background: 280 10% 10%;
-    --sidebar-foreground: 280 10% 95%;
-    --sidebar-primary: 280 70% 65%;
-    --sidebar-primary-foreground: 280 10% 98%;
-    --sidebar-accent: 280 15% 15%;
-    --sidebar-accent-foreground: 280 70% 90%;
-    --sidebar-border: 280 10% 20%;
-    --sidebar-ring: 280 70% 65%;
+    --ring: 330 90% 65%;
+    --chart-1: 330 80% 60%;
+    --chart-2: 310 70% 65%;
+    --chart-3: 280 70% 60%;
+    --chart-4: 260 70% 60%;
+    --chart-5: 295 50% 50%;
+    --radius: 0.75rem;
+  }
+  .dark {
+    --background: 280 10% 10%;
+    --foreground: 280 10% 98%;
+    --card: 280 10% 12%;
+    --card-foreground: 280 10% 98%;
+    --popover: 280 10% 12%;
+    --popover-foreground: 280 10% 98%;
+    --primary: 330 80% 60%;
+    --primary-foreground: 330 20% 98%;
+    --secondary: 320 20% 15%;
+    --secondary-foreground: 320 70% 90%;
+    --muted: 280 10% 15%;
+    --muted-foreground: 280 5% 65%;
+    --accent: 330 90% 65%;
+    --accent-foreground: 330 10% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 280 10% 20%;
+    --input: 280 10% 20%;
+    --ring: 330 90% 65%;
+    --chart-1: 330 80% 60%;
+    --chart-2: 310 70% 65%;
+    --chart-3: 280 70% 60%;
+    --chart-4: 260 70% 60%;
+    --chart-5: 295 50% 50%;
   }
 }
 
@@ -93,7 +77,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 
-.glowing-hearts {
+/* New Heart Animation */
+.hearts-background {
   position: absolute;
   top: 0;
   left: 0;
@@ -105,49 +90,44 @@ h1, h2, h3, h4, h5, h6 {
 
 .heart {
   position: absolute;
-  bottom: -200px;
-  background-color: hsla(var(--primary), 0.1);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid hsla(var(--primary), 0.2);
-  width: 50px;
-  height: 50px;
-  animation: float 20s infinite;
-  border-radius: 50% 50% 0 0;
-  transform: rotate(-45deg);
-  box-shadow: 0 0 30px hsla(var(--primary), 0.3), 0 0 50px hsla(var(--accent), 0.2);
+  bottom: -200px; /* Start below the screen */
+  background: transparent;
+  width: 20px;
+  height: 20px;
+  animation: float 25s infinite linear;
+  transform-origin: center;
+  filter: blur(1px);
 }
 
 .heart::before,
 .heart::after {
-  content: '';
-  position: absolute;
-  width: 50px;
-  height: 50px;
-  background-color: inherit;
-  border-radius: 50%;
-  box-shadow: inherit;
-  border: 1px solid hsla(var(--primary), 0.2);
-}
-
-.heart::before {
-  top: -25px;
-  left: 0;
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10px;
+    width: 20px;
+    height: 32px;
+    border-radius: 20px 20px 0 0;
+    transform: rotate(-45deg);
+    transform-origin: 0 100%;
+    box-shadow: 0 0 30px var(--glow-color);
+    background: radial-gradient(circle at 60% 60%, var(--heart-color), transparent 70%);
 }
 
 .heart::after {
-  top: 0px;
-  left: 25px;
+    left: 0;
+    transform: rotate(45deg);
+    transform-origin: 100% 100%;
 }
 
 
 @keyframes float {
   0% {
-    transform: translateY(0) rotate(-45deg);
+    transform: translateY(0) rotate(0deg) scale(1);
     opacity: 1;
   }
   100% {
-    transform: translateY(-120vh) rotate(-45deg);
+    transform: translateY(-120vh) rotate(360deg) scale(0.8);
     opacity: 0;
   }
 }
