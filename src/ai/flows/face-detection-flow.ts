@@ -3,30 +3,19 @@
  * @fileOverview A flow to detect faces in an image.
  *
  * - detectFace - A function that checks if an image contains a human face.
- * - DetectFaceInput - The input type for the detectFace function.
- * - DetectFaceOutput - The return type for the detectFace function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {
+  DetectFaceInput,
+  DetectFaceInputSchema,
+  DetectFaceOutput,
+  DetectFaceOutputSchema,
+} from '@/ai/schemas';
 
-export const DetectFaceInputSchema = z.object({
-  photoDataUri: z
-    .string()
-    .describe(
-      "A photo as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-});
-export type DetectFaceInput = z.infer<typeof DetectFaceInputSchema>;
-
-export const DetectFaceOutputSchema = z.object({
-  hasFace: z
-    .boolean()
-    .describe('Whether or not a human face was detected in the photo.'),
-});
-export type DetectFaceOutput = z.infer<typeof DetectFaceOutputSchema>;
-
-export async function detectFace(input: DetectFaceInput): Promise<DetectFaceOutput> {
+export async function detectFace(
+  input: DetectFaceInput
+): Promise<DetectFaceOutput> {
   return detectFaceFlow(input);
 }
 
