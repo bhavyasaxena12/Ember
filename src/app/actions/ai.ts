@@ -1,3 +1,4 @@
+
 'use server';
 
 import { suggestIcebreakerQuestions, SuggestIcebreakerQuestionsInput } from "@/ai/flows/icebreaker-question-generator";
@@ -18,7 +19,7 @@ export async function detectFaceAction(input: DetectFaceInput) {
   try {
     const result = await detectFace(input);
     return { success: true, hasFace: result.hasFace };
-  } catch (error)
+  } catch (error) {
     console.error(error);
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
     return { success: false, error: `Failed to analyze photo: ${errorMessage}` };
