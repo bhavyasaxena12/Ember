@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Heart, Sparkles, Users, MessageSquare } from 'lucide-react';
 import { signInWithGoogle, signInWithApple, signUpWithEmail, signInWithEmail } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
@@ -75,6 +75,9 @@ function AuthModal({ onSuccessfulAuth }: { onSuccessfulAuth: (action: 'signin' |
 
   return (
     <DialogContent className="max-w-md bg-black/50 backdrop-blur-md border-rose-200/20 text-white">
+        <DialogHeader>
+            <DialogTitle className="sr-only">Authentication</DialogTitle>
+        </DialogHeader>
         <Card className="shadow-none border-none bg-transparent">
           <CardHeader>
             <Tabs defaultValue="signup" className="w-full">
