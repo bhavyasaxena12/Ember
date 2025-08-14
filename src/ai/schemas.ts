@@ -1,4 +1,3 @@
-'use server';
 /**
  * @fileOverview Shared schemas for AI flows.
  */
