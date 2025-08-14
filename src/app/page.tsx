@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -152,15 +152,20 @@ function AuthModal({ onSuccessfulAuth }: { onSuccessfulAuth: (action: 'signin' |
 }
 
 function GlowingHeartsBackground() {
-  const hearts = Array.from({ length: 20 }).map((_, i) => {
-    const style = {
-      left: `${Math.random() * 100}%`,
-      animationDelay: `${Math.random() * 20}s`,
-      width: `${Math.random() * 40 + 10}px`,
-      height: `${Math.random() * 40 + 10}px`,
-    };
-    return <div key={i} className="heart" style={style}></div>;
-  });
+  const [hearts, setHearts] = useState<JSX.Element[]>([]);
+
+  useEffect(() => {
+    const generatedHearts = Array.from({ length: 20 }).map((_, i) => {
+      const style = {
+        left: `${Math.random() * 100}%`,
+        animationDelay: `${Math.random() * 20}s`,
+        width: `${Math.random() * 40 + 10}px`,
+        height: `${Math.random() * 40 + 10}px`,
+      };
+      return <div key={i} className="heart" style={style}></div>;
+    });
+    setHearts(generatedHearts);
+  }, []); // Empty dependency array ensures this runs only once on the client after mount
 
   return <div className="glowing-hearts">{hearts}</div>;
 }
